@@ -1,0 +1,14 @@
+models:
+  - name: kubus_bulanan
+    description: Tender per bulan, tingkat instansi, dan jenis. Semua kolomnya boleh dijumlah
+    columns:
+      - {name: tahun, data_tests: [not_null]}
+      - {name: bulan, data_tests: [not_null]}
+  - name: instansi_terbaru
+    description: Ringkasan tiap instansi dalam tiga tahun terakhir
+    columns:
+      - {name: instansi_id, data_tests: [unique, not_null]}
+  - name: pemusatan
+    description: Bagian nilai tender yang didapat pemenang teratas
+    columns:
+      - {name: tahun, data_tests: [unique, not_null]}

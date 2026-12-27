@@ -1,0 +1,25 @@
+name: tender_pemerintah
+version: "1.0.0"
+profile: tender_pemerintah
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Tahun yang datanya lengkap. Di luar ini cuma ada sedikit tender, jadi nggak dipakai buat analisis.
+  tahun_awal: 2014
+  tahun_akhir: 2023
+
+models:
+  tender_pemerintah:
+    staging:
+      +materialized: table   # satu juta baris lebih, jadi dibersihin sekali aja
+    marts:
+      +materialized: table
+    analisis:
+      +materialized: table

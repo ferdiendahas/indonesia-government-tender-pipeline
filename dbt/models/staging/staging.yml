@@ -1,0 +1,33 @@
+sources:
+  - name: mentah
+    description: Isi file Opentender apa adanya, semua kolom TEXT.
+    schema: "{{ 'tender_mentah' if target.type == 'bigquery' else 'mentah' }}"
+    tables:
+      - name: tender
+      - name: jumlah_sumber
+        description: Jumlah tender dan pemenang yang ditulis di situs sumbernya, buat pencocokan
+
+models:
+  - name: stg_tender
+    description: Tender yang udah ada pemenangnya, tipe data udah benar
+    columns:
+      - {name: tender_id, data_tests: [unique, not_null]}
+      - {name: nilai_kontrak, data_tests: [not_null]}
+      - name: jenis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Pekerjaan Konstruksi
+                  - Pekerjaan Konstruksi Terintegrasi
+                  - Pengadaan Barang
+                  - Jasa Lainnya
+                  - Jasa Konsultansi Badan Usaha Non Konstruksi
+                  - Jasa Konsultansi Badan Usaha Konstruksi
+                  - Jasa Konsultansi Perorangan
+                  - Jasa Konsultansi Perorangan Konstruksi
+                  - Nggak tercatat
+  - name: stg_rencana
+    description: Paket yang masih rencana, lengkap dengan pagunya
+    columns:
+      - {name: rencana_id, data_tests: [unique, not_null]}

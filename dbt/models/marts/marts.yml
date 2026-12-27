@@ -1,0 +1,44 @@
+models:
+  - name: dim_instansi
+    description: Kementerian, lembaga, dan pemerintah daerah yang ngadain tender
+    columns:
+      - {name: instansi_id, data_tests: [unique, not_null]}
+      - name: tingkat
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Kementerian, Lembaga, Provinsi, Kabupaten, Kota, Gabungan, Lainnya, Nggak tercatat]}
+  - name: dim_pemenang
+    description: Pemenang tender. Nama yang mungkin nama orang disamarkan
+    columns:
+      - {name: pemenang_id, data_tests: [unique, not_null]}
+      - {name: pemenang, data_tests: [not_null]}
+  - name: dim_jenis
+    description: Jenis tender dan kelompoknya
+    columns:
+      - {name: jenis_id, data_tests: [unique, not_null]}
+  - name: fakta_tender
+    description: Satu baris per tender yang udah ada pemenangnya, dalam rupiah
+    columns:
+      - {name: tender_id, data_tests: [unique, not_null]}
+      - {name: nilai_kontrak, data_tests: [not_null]}
+      - name: tanggal_menang
+        description: Kosong kalau tanggal di sumbernya nggak masuk akal
+      - name: pagu
+        description: Anggaran di rencana. Cuma ada buat sebagian tender mulai 2020
+      - name: persen_di_bawah_hps
+        description: Seberapa jauh nilai kontrak di bawah HPS, dalam persen. Kosong kalau HPS-nya nggak wajar
+      - name: jenis_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_jenis'), field: jenis_id}
+      - name: instansi_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_instansi'), field: instansi_id}
+      - name: pemenang_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_pemenang'), field: pemenang_id}

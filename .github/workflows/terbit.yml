@@ -1,0 +1,76 @@
+name: Update bulanan
+
+on:
+  schedule:
+    - cron: "17 1 5 * *"      # Tanggal 5, 08.17 WIB. Sumbernya dicek ulang sebulan sekali.
+  workflow_dispatch:          # bisa dijalanin manual dari tab Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-bulanan
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # buat nyimpen backup di Releases
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # database sementara, hilang setelah selesai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: dashboard/package-lock.json }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover tests
+
+      # Mulai dari backup terakhir, jadi yang ditarik cuma file yang berubah.
+      - run: python pulihin_data.py
+      - run: ./perbarui.sh
+
+      # Sampai sini berarti semua test lolos, jadi datanya layak disimpan.
+      # Satu Release per versi data. Release lama nggak pernah dihapus.
+      - name: Backup data mentah ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versi="data-$(sha256sum data/mentah/catatan.json | cut -c1-12)"
+          if gh release view "$versi" >/dev/null 2>&1; then echo "Datanya belum berubah"; exit 0; fi
+          tar -czf data-mentah.tar.gz -C data/mentah $(cd data/mentah && ls *.jsonl.gz catatan.json)
+          gh release create "$versi" data-mentah.tar.gz --title "Data mentah $(date +%Y-%m-%d)" \
+            --notes "Backup otomatis data Opentender (Indonesia Corruption Watch) lewat OCP Data Registry, lisensi ODbL 1.0. Cara mulihin ada di README."
+
+      - name: Bikin dashboard
+        working-directory: dashboard
+        run: npm ci && npm test && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dashboard/dist }
+
+  terbit:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
