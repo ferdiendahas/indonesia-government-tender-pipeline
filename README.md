@@ -11,13 +11,13 @@ star schema, dicocokkan dengan jumlah di sumbernya, lalu ditampilkan menurut tah
 
 Dari 1.081.590 tender senilai Rp2.715 triliun sepanjang 2014–2023:
 
-- **30% tender pada 2023 dimenangkan dengan harga mepet HPS.** Nilai kontraknya kurang dari 1% di bawah Harga Perkiraan Sendiri (HPS), yaitu batas tertinggi harga penawaran. Pada 2021 angkanya masih 22%.
-- **Kenaikan paling tajam terjadi di lembaga negara**, dari 19% pada 2014 menjadi 56% pada 2023. Pemerintah provinsi paling rendah, 17%.
-- **Perbedaan antardaerah sangat besar.** Sepanjang 2021–2023, ada kabupaten yang 95% tendernya mepet HPS, ada pula yang 0%.
+- **30% tender pada 2023 dimenangkan dengan harga mendekati HPS.** Nilai kontraknya kurang dari 1% di bawah Harga Perkiraan Sendiri (HPS), yaitu batas tertinggi harga penawaran. Pada 2021 angkanya masih 22%.
+- **Kenaikan paling tajam terjadi di lembaga negara**, dari 19% pada 2014 menjadi 56% pada 2023. Pemerintah provinsi paling rendah, 17,5%.
+- **Perbedaan antardaerah sangat besar.** Sepanjang 2021–2023, ada kabupaten yang 95% tendernya mendekati HPS, ada pula yang 0%.
 - **1% pemenang terbesar memperoleh 46% nilai tender** pada 2023. Pada 2014 porsinya 28%.
 
-Harga yang mepet HPS bukan bukti kecurangan. Penyebabnya bisa karena HPS sudah sesuai harga pasar, atau
-karena penawarnya sedikit. Data ini tidak mencatat jumlah penawar, sehingga penyebabnya tidak dapat dibedakan.
+Harga yang mendekati HPS bukan bukti kecurangan. Penyebabnya dapat berupa HPS yang sesuai dengan harga pasar atau
+jumlah penawar yang terbatas. Data ini tidak mencatat jumlah penawar, sehingga penyebabnya tidak dapat dibedakan.
 
 ## Alur data
 
@@ -100,7 +100,7 @@ Di BigQuery versi gratis (sandbox), tabel terhapus setelah 60 hari. Jalankan ula
 - Sumber tidak menyebutkan bahwa kolom `minValue` adalah HPS. Kesimpulan ini berasal dari datanya: 99,9% nilai kontrak berada di bawah atau sama dengan angka itu, dan 93% angkanya tidak melebihi pagu dalam rencana.
 - Hanya mencakup tender yang sudah memiliki pemenang. Penunjukan langsung dan e-katalog kemungkinan besar tidak termasuk.
 - Nama instansi kosong pada sekitar 20% tender, sebagian besar dari 2014–2016.
-- Satu perusahaan bisa terhitung beberapa kali jika penulisan namanya jauh berbeda, misalnya kantor pusat dan cabangnya.
+- Satu perusahaan dapat terhitung beberapa kali jika penulisan namanya jauh berbeda, misalnya kantor pusat dan cabangnya.
 
 ## Sumber data dan lisensi
 

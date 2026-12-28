@@ -29,7 +29,7 @@ export function AngkaUtama({ judul, nilai, ket, ubah, lalu, deret, pilih, utama 
     <div className={utama ? "kpi utama-kpi" : "kpi"}>
       <h2>{judul}</h2>
       <strong>{nilai}</strong>
-      <p className="ubah">{ubah ? <><b>{panah[ubah.arah]} {ubah.teks}</b> dari {lalu}</> : "Tahun pertama di data ini"}</p>
+      <p className="ubah">{ubah ? <><b>{panah[ubah.arah]} {ubah.teks}</b> dari {lalu}</> : "Tahun pertama dalam data"}</p>
       <div className="mini" aria-hidden="true">{deret.map((d, i) => <i key={i} className={i === pilih ? "pilih" : ""} style={{ height: `${Math.max(4, (100 * (d ?? 0)) / maks)}%` }} />)}</div>
       <p className="ket">{ket}</p>
     </div>
@@ -64,8 +64,8 @@ export function Tren({ tahun, utama, banding, nama, pilih, onPilih }) {
         {banding && <span><i className="garis-banding" />Semua tender <b>{persen(banding[p])}</b></span>}
         <span>Tahun {tahun[p]}</span>
       </p>
-      <svg height={tinggi} role="slider" tabIndex={0} aria-label="Pilih tahun di grafik" aria-valuemin={tahun[0]} aria-valuemax={tahun[akhir]} aria-valuenow={pilih}
-        aria-valuetext={`${pilih}, ${persen(utama[tahun.indexOf(pilih)])} mepet HPS`}
+      <svg height={tinggi} role="slider" tabIndex={0} aria-label="Pilih tahun pada grafik" aria-valuemin={tahun[0]} aria-valuemax={tahun[akhir]} aria-valuenow={pilih}
+        aria-valuetext={`${pilih}, ${persen(utama[tahun.indexOf(pilih)])} mendekati HPS`}
         onPointerMove={(e) => setAktif(cari(e))} onPointerLeave={() => setAktif(null)} onClick={(e) => onPilih(tahun[cari(e)])} onKeyDown={tombol}>
         {garis.map((v) => (
           <g key={v}>
@@ -152,7 +152,7 @@ export function Bulanan({ kini, lalu, tahun }) {
   );
 }
 
-const KOLOM = [["nama", "Instansi"], ["tender", "Tender"], ["nilai", "Nilai kontrak"], ["mentok", "Mepet HPS"], ["hemat", "Hemat"]];
+const KOLOM = [["nama", "Instansi"], ["tender", "Tender"], ["nilai", "Nilai kontrak"], ["mentok", "Mendekati HPS"], ["hemat", "Efisiensi"]];
 const PER_HALAMAN = 10;
 
 export function TabelInstansi({ data, tingkat }) {
@@ -166,7 +166,7 @@ export function TabelInstansi({ data, tingkat }) {
   const klik = (kolom) => setUrut((u) => ({ kolom, naik: u.kolom === kolom ? !u.naik : kolom === "nama" }));
   return (
     <>
-      <input className="cari" type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Ketik nama daerah atau kementerian" aria-label="Cari nama instansi" />
+      <input className="cari" type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari nama instansi" aria-label="Cari nama instansi" />
       <div className="gulir" tabIndex={0} role="region" aria-label="Tabel instansi">
         <table>
           <thead><tr>{KOLOM.map(([k, label]) => (
@@ -186,7 +186,7 @@ export function TabelInstansi({ data, tingkat }) {
             ))}
           </tbody>
         </table>
-        {!hasil.length && <p className="kosong">Tidak ketemu. Coba kata lain, atau mungkin tendernya kurang dari 100.</p>}
+        {!hasil.length && <p className="kosong">Instansi tidak ditemukan. Periksa kembali kata kunci. Instansi dengan kurang dari 100 tender tidak ditampilkan.</p>}
       </div>
       <div className="halaman">
         <span aria-live="polite">{hasil.length ? `${awal + 1}–${Math.min(awal + PER_HALAMAN, hasil.length)} dari ${angka(hasil.length)} instansi` : "0 instansi"}</span>

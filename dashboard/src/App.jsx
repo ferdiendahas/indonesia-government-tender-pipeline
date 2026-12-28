@@ -5,19 +5,19 @@ import { BULAN_PANJANG, JENIS, TINGKAT, angka, judulTren, judulUrutan, kalimat, 
 
 const REPO = "https://github.com/ferdiendahas/indonesia-government-tender-pipeline";
 
-const BAGIAN = [["home", "Home"], ["tren", "Tren"], ["perbandingan", "Perbandingan"], ["instansi", "Instansi"], ["tentang", "Tentang"]];
+const BAGIAN = [["tren", "Tren"], ["perbandingan", "Perbandingan"], ["instansi", "Instansi"], ["tentang", "Tentang"]];
 
 /** Contoh sederhana, biar orang yang belum pernah dengar HPS langsung paham. */
 function CaraBaca() {
   return (
     <aside className="contoh" aria-label="Cara baca">
-      <h2>Mepet itu seberapa dekat?</h2>
-      <p>Setiap tender punya batas harga, namanya <b>HPS</b> (Harga Perkiraan Sendiri). Misalnya batasnya Rp1 miliar:</p>
+      <h2>Memahami selisih dari HPS</h2>
+      <p><b>Harga Perkiraan Sendiri (HPS)</b> adalah batas tertinggi harga penawaran dalam tender. Contoh untuk HPS Rp1 miliar:</p>
       <ul>
-        <li><span className="rel"><i style={{ width: "90%" }} /></span><span>Kontrak Rp900 juta <b>Hemat 10%</b></span></li>
-        <li><span className="rel"><i className="sorot" style={{ width: "99.5%" }} /></span><span>Kontrak Rp995 juta <b>Mepet</b></span></li>
+        <li><span className="rel"><i style={{ width: "90%" }} /></span><span>Kontrak Rp900 juta <b>Selisih 10%</b></span></li>
+        <li><span className="rel"><i className="sorot" style={{ width: "99.5%" }} /></span><span>Kontrak Rp995 juta <b>Selisih 0,5%</b></span></li>
       </ul>
-      <p>Selisih di bawah 1% dihitung mepet. Ini tanda untuk dicek, bukan bukti kecurangan.</p>
+      <p>Tender dikategorikan mendekati HPS apabila selisihnya kurang dari 1%. Kategori ini merupakan indikasi awal, bukan bukti kecurangan.</p>
     </aside>
   );
 }
@@ -78,7 +78,7 @@ export default function App() {
         <div className="wadah">
           <a className="merek" href="#home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 21v-7h4v7zm6 0V10h4v11zm6 0V5h4v16zM21 2h1.5v19H21z" fill="currentColor" /></svg>Pantau Tender</a>
           <nav aria-label="Menu utama">
-            {BAGIAN.map(([id, teks]) => <a key={id} href={`#${id}`} aria-current={id === "home" ? "page" : undefined}>{teks}</a>)}
+            {BAGIAN.map(([id, teks]) => <a key={id} href={`#${id}`}>{teks}</a>)}
           </nav>
         </div>
       </header>
@@ -88,68 +88,68 @@ export default function App() {
           <div aria-live="polite">
             <p className="sela">Tender pemerintah, {tahun}</p>
             <h1>{pesan} <span>{ekor}</span></h1>
-            <p className="ket">Dihitung dari {angka(kini.dihitung)} tender{tingkat || jenis ? ` (${nama.toLowerCase()})` : ""}. Datanya dari LKPP, dikumpulkan Indonesia Corruption Watch.</p>
+            <p className="ket">Berdasarkan {angka(kini.dihitung)} tender{tingkat || jenis ? ` (${nama.toLowerCase()})` : ""}. Sumber: LKPP, dihimpun oleh Indonesia Corruption Watch.</p>
           </div>
           <CaraBaca />
         </div>
 
         <div className="filter" role="group" aria-label="Filter">
-          <span className="kata">Lihat tahun</span>
+          <span className="kata">Tahun</span>
           <Pilihan label="Tahun" nilai={tahun} onPilih={setTahun} opsi={semuaTahun.map((t, n) => ({ nilai: t, teks: String(t), ket: jumlah(deret[n]) })).reverse()} />
-          <span className="kata">untuk</span>
+          <span className="kata">Instansi</span>
           <Pilihan label="Instansi" nilai={tingkat} onPilih={setTingkat} opsi={[{ nilai: "", teks: "Semua instansi" }, ...hitung.tingkat.map((d) => ({ nilai: d.nama, teks: d.nama, ket: jumlah(d) }))]} />
-          <span className="kata">dan</span>
+          <span className="kata">Jenis</span>
           <Pilihan label="Jenis" nilai={jenis} onPilih={setJenis} opsi={[{ nilai: "", teks: "Semua jenis" }, ...hitung.jenis.map((d) => ({ nilai: d.nama, teks: d.nama, ket: jumlah(d) }))]} />
-          {berfilter && <button type="button" className="ulang" onClick={() => { setTahun(null); setTingkat(""); setJenis(""); }}>Ulang dari awal</button>}
+          {berfilter && <button type="button" className="ulang" onClick={() => { setTahun(null); setTingkat(""); setJenis(""); }}>Atur ulang</button>}
         </div>
 
         <div className="kisi-kpi">
-          {kpi("Mepet HPS", (d) => d.mentok, persen, "Selisihnya di bawah 1%", true, true)}
-          {kpi("Hemat dari HPS", (d) => d.hemat, persen, "Total HPS dikurangi total kontrak", true)}
-          {kpi("Nilai kontrak", (d) => d.nilai, rupiah, `Total kontrak selama ${tahun}`)}
-          {kpi("Jumlah tender", (d) => d.tender, angka, "Yang sudah ada pemenangnya")}
+          {kpi("Mendekati HPS", (d) => d.mentok, persen, "Selisih kurang dari 1%", true, true)}
+          {kpi("Efisiensi dari HPS", (d) => d.hemat, persen, "Selisih total HPS dan total kontrak", true)}
+          {kpi("Nilai kontrak", (d) => d.nilai, rupiah, `Total sepanjang ${tahun}`)}
+          {kpi("Jumlah tender", (d) => d.tender, angka, "Tender yang telah memiliki pemenang")}
         </div>
 
         <div className="kisi">
-          <Kartu className="k4" id="tren" judul={judulTren(deret.map((d) => d.mentok), i)} ket="Tender yang mepet HPS setiap tahun. Klik tahunnya untuk pindah.">
+          <Kartu className="k4" id="tren" judul={judulTren(deret.map((d) => d.mentok), i)} ket="Persentase tender mendekati HPS per tahun. Pilih titik pada grafik untuk mengganti tahun.">
             <Tren tahun={semuaTahun} utama={deret.map((d) => d.mentok)} banding={hitung.banding} nama={nama} pilih={tahun} onPilih={setTahun} />
           </Kartu>
-          <Kartu className="k2" judul={kini.dihitung ? `${persen(kini.sebaran[0] + kini.sebaran[1], 0)} selisihnya di bawah 5%` : "Belum ada datanya"} ket="Seberapa jauh harga kontrak dari HPS">
+          <Kartu className="k2" judul={kini.dihitung ? `${persen(kini.sebaran[0] + kini.sebaran[1], 0)} tender berselisih kurang dari 5%` : "Data tidak tersedia"} ket="Sebaran selisih nilai kontrak dari HPS">
             <Sebaran data={kini.sebaran} jumlah={kini.jarak} />
           </Kartu>
 
-          <Kartu className="k3" id="perbandingan" judul={judulUrutan(barisTingkat, tingkat)} ket="Tender yang mepet HPS di tiap instansi. Klik untuk lihat lebih dekat.">
+          <Kartu className="k3" id="perbandingan" judul={judulUrutan(barisTingkat, tingkat)} ket="Persentase tender mendekati HPS menurut instansi. Pilih salah satu untuk menyaring data.">
             <Batang data={barisTingkat} pilih={tingkat} onPilih={setTingkat} />
           </Kartu>
-          <Kartu className="k3" judul={judulUrutan(barisJenis, jenis)} ket="Tender yang mepet HPS di tiap jenis. Klik untuk lihat lebih dekat.">
+          <Kartu className="k3" judul={judulUrutan(barisJenis, jenis)} ket="Persentase tender mendekati HPS menurut jenis pengadaan. Pilih salah satu untuk menyaring data.">
             <Batang data={barisJenis} pilih={jenis} onPilih={setJenis} />
           </Kartu>
 
-          <Kartu className="k4" judul={kini.tender ? `${BULAN_PANJANG[ramai]} paling sibuk` : "Belum ada datanya"} ket={`Jumlah tender per bulan.${tahun === akhir ? ` Data Desember ${akhir} tampaknya belum lengkap.` : ""}`}>
+          <Kartu className="k4" judul={kini.tender ? `Tender terbanyak pada ${BULAN_PANJANG[ramai]}` : "Data tidak tersedia"} ket={`Jumlah tender per bulan.${tahun === akhir ? ` Data Desember ${akhir} kemungkinan belum lengkap.` : ""}`}>
             <Bulanan kini={hitung.bulanKini} lalu={hitung.bulanLalu} tahun={tahun} />
           </Kartu>
-          <Kartu className="k2" judul={`1% pemenang meraih ${persen(pusat.satu, 0)} nilai kontrak`} ket={`Sementara ${persen(pusat.sekali, 0)} pemenang hanya menang sekali.`}>
+          <Kartu className="k2" judul={`1% pemenang teratas memperoleh ${persen(pusat.satu, 0)} nilai kontrak`} ket={`Sebanyak ${persen(pusat.sekali, 0)} pemenang hanya memenangkan satu tender.`}>
             <Batang data={data.pemusatan.slice(Math.max(0, Math.min(i - 2, semuaTahun.length - 5)), Math.max(5, Math.min(i + 3, semuaTahun.length))).map((d) => ({ nama: String(d.tahun), nilai: d.satu, sorot: d.tahun === tahun, ket: `${angka(d.pemenang)} pemenang` }))} />
-            <p className="ket catatan">Bagian ini selalu memakai semua tender.</p>
+            <p className="ket catatan">Mencakup seluruh tender. Filter instansi dan jenis tidak berlaku.</p>
           </Kartu>
 
-          <Kartu className="k6" id="instansi" judul="Bagaimana dengan daerahmu?" ket={`${tingkat ? `Tingkat ${tingkat.toLowerCase()}` : "Semua instansi"} dengan minimal 100 tender selama ${akhir - 2}–${akhir}, semua jenis. Klik judul kolom untuk mengurutkan.`}>
+          <Kartu className="k6" id="instansi" judul="Data per instansi" ket={`${tingkat ? `Tingkat ${tingkat.toLowerCase()}` : "Semua instansi"} dengan minimal 100 tender pada ${akhir - 2}–${akhir}, mencakup semua jenis pengadaan. Pilih judul kolom untuk mengurutkan.`}>
             <TabelInstansi data={data.instansi} tingkat={tingkat} />
           </Kartu>
         </div>
 
         <section className="tentang" id="tentang" aria-label="Tentang">
-          <h2>Baca ini sebelum menyimpulkan</h2>
+          <h2>Catatan dan metodologi</h2>
           <ul>
-            <li><b>Mepet bukan berarti curang.</b> Bisa jadi HPS-nya memang pas dengan harga pasar, bisa jadi penawarnya sedikit. Data ini tidak mencatat jumlah penawar.</li>
-            <li><b>Datanya sampai {akhir}.</b> Tender tahun {akhir + 1} ke atas baru sedikit yang masuk ke sumbernya, jadi tidak dipakai.</li>
-            <li><b>Hanya tender yang sudah ada pemenangnya.</b> Penunjukan langsung dan e-katalog kemungkinan besar tidak termasuk.</li>
-            <li><b>HPS yang kosong atau janggal tidak ikut dihitung</b> dalam persentase. Nilai kontraknya tetap masuk total.</li>
-            <li><b>Nama instansi banyak yang kosong di {semuaTahun[0]}–2016.</b> Tendernya masuk total, tetapi tidak muncul kalau kamu pilih satu instansi.</li>
+            <li><b>Harga mendekati HPS bukan bukti kecurangan.</b> Penyebabnya dapat berupa HPS yang sesuai dengan harga pasar atau jumlah penawar yang terbatas. Data ini tidak mencatat jumlah penawar.</li>
+            <li><b>Data mencakup periode {semuaTahun[0]}–{akhir}.</b> Data tender sejak {akhir + 1} masih sangat terbatas pada sumber sehingga tidak disertakan.</li>
+            <li><b>Hanya mencakup tender yang telah memiliki pemenang.</b> Penunjukan langsung dan e-katalog kemungkinan besar tidak termasuk.</li>
+            <li><b>Tender dengan HPS kosong atau tidak wajar tidak disertakan</b> dalam perhitungan persentase. Nilai kontraknya tetap dihitung dalam total.</li>
+            <li><b>Banyak nama instansi pada {semuaTahun[0]}–2016 tidak tercatat.</b> Tender tersebut dihitung dalam total, tetapi tidak ditampilkan saat filter instansi digunakan.</li>
           </ul>
           <p className="ket">
-            Sumber: <a href="https://data.open-contracting.org/en/publication/101">Opentender, Indonesia Corruption Watch</a>, dari data LKPP, lewat OCP Data Registry.
-            Data dan ringkasannya berlisensi <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Proyek pribadi, tidak berafiliasi dengan ICW atau LKPP. <a href={REPO}>Lihat kodenya di GitHub</a>.
+            Sumber: <a href="https://data.open-contracting.org/en/publication/101">Opentender, Indonesia Corruption Watch</a>, berdasarkan data LKPP, melalui OCP Data Registry.
+            Data dan ringkasannya dilisensikan di bawah <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>. Situs ini merupakan proyek pribadi dan tidak berafiliasi dengan ICW atau LKPP. <a href={REPO}>Kode sumber tersedia di GitHub</a>.
           </p>
         </section>
       </main>

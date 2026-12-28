@@ -57,27 +57,27 @@ export function perubahan(kini, lalu, poin = false) {
 
 /** Kalimat pembuka: [pesan utama, kelanjutannya]. Ikut berubah sesuai filter dan datanya. */
 export function kalimat(kini, lalu, tahun) {
-  if (kini.mentok == null) return ["Belum ada tender yang cocok.", "Coba ubah pilihannya."];
+  if (kini.mentok == null) return ["Tidak ada tender yang sesuai.", "Silakan ubah filter."];
   const p = perubahan(kini.mentok, lalu?.mentok, true);
-  const ekor = !p ? "" : p.arah === "tetap" ? `Sama seperti ${tahun - 1}.` : `${p.arah === "naik" ? "Naik" : "Turun"} ${p.teks} dari ${tahun - 1}.`;
-  return [`${persen(kini.mentok, 0)} tender menang mepet batas harga.`, ekor];
+  const ekor = !p ? "" : p.arah === "tetap" ? `Tidak berubah dari ${tahun - 1}.` : `${p.arah === "naik" ? "Naik" : "Turun"} ${p.teks} persentase dari ${tahun - 1}.`;
+  return [`${persen(kini.mentok, 0)} tender dimenangkan dengan harga mendekati HPS.`, ekor];
 }
 
 /** Judul grafik tahunan, sesuai posisi tahun yang dipilih. */
 export function judulTren(deret, i) {
   const ada = deret.filter((v) => v != null);
-  if (deret[i] == null) return "Belum ada datanya di tahun ini";
-  if (deret[i] === Math.max(...ada)) return `Paling tinggi dalam ${ada.length} tahun`;
-  if (deret[i] === Math.min(...ada)) return `Paling rendah dalam ${ada.length} tahun`;
-  return `Urutan ke-${ada.filter((v) => v > deret[i]).length + 1} tertinggi dari ${ada.length} tahun`;
+  if (deret[i] == null) return "Data tahun ini tidak tersedia";
+  if (deret[i] === Math.max(...ada)) return `Tertinggi dalam ${ada.length} tahun`;
+  if (deret[i] === Math.min(...ada)) return `Terendah dalam ${ada.length} tahun`;
+  return `Peringkat ke-${ada.filter((v) => v > deret[i]).length + 1} dari ${ada.length} tahun`;
 }
 
 /** Judul grafik batang. Datanya harus udah urut dari yang tertinggi. */
 export function judulUrutan(data, dipilih) {
-  if (data[0]?.nilai == null) return "Belum ada datanya";
-  if (!dipilih || data[0].nama === dipilih) return `${data[0].nama} paling sering mepet`;
+  if (data[0]?.nilai == null) return "Data tidak tersedia";
+  if (!dipilih || data[0].nama === dipilih) return `${data[0].nama} mencatat persentase tertinggi`;
   const i = data.findIndex((d) => d.nama === dipilih);
-  return data[i].nilai == null ? `Belum ada data ${dipilih.toLowerCase()}` : `${dipilih} di urutan ke-${i + 1} dari ${data.length}`;
+  return data[i].nilai == null ? `Data ${dipilih.toLowerCase()} tidak tersedia` : `${dipilih} di peringkat ke-${i + 1} dari ${data.length}`;
 }
 
 /** Angka sumbu yang bulat, dari 0 sampai nutup nilai terbesar. */

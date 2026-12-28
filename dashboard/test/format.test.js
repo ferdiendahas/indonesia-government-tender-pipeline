@@ -33,19 +33,19 @@ test("perubahan dan kalimat pembuka ngikutin arah datanya", () => {
   assert.deepEqual(perubahan(110, 100), { arah: "naik", teks: "10,0%" });
   assert.deepEqual(perubahan(20, 25.5, true), { arah: "turun", teks: "5,5 poin" });
   assert.equal(perubahan(5, undefined), null);
-  assert.deepEqual(kalimat({ mentok: 30.2 }, { mentok: 25.9 }, 2023), ["30% tender menang mepet batas harga.", "Naik 4,3 poin dari 2022."]);
-  assert.deepEqual(kalimat({ mentok: 30.2 }, undefined, 2014), ["30% tender menang mepet batas harga.", ""]);
+  assert.deepEqual(kalimat({ mentok: 30.2 }, { mentok: 25.9 }, 2023), ["30% tender dimenangkan dengan harga mendekati HPS.", "Naik 4,3 poin persentase dari 2022."]);
+  assert.deepEqual(kalimat({ mentok: 30.2 }, undefined, 2014), ["30% tender dimenangkan dengan harga mendekati HPS.", ""]);
 });
 
 test("judul grafik sesuai datanya", () => {
-  assert.equal(judulTren([10, 30, 20], 1), "Paling tinggi dalam 3 tahun");
-  assert.equal(judulTren([10, 30, 20], 0), "Paling rendah dalam 3 tahun");
-  assert.equal(judulTren([10, 30, 20], 2), "Urutan ke-2 tertinggi dari 3 tahun");
-  assert.equal(judulTren([null, 30], 0), "Belum ada datanya di tahun ini");
+  assert.equal(judulTren([10, 30, 20], 1), "Tertinggi dalam 3 tahun");
+  assert.equal(judulTren([10, 30, 20], 0), "Terendah dalam 3 tahun");
+  assert.equal(judulTren([10, 30, 20], 2), "Peringkat ke-2 dari 3 tahun");
+  assert.equal(judulTren([null, 30], 0), "Data tahun ini tidak tersedia");
   const data = [{ nama: "Barang", nilai: 50 }, { nama: "Konstruksi", nilai: 20 }, { nama: "Konsultan", nilai: null }];
-  assert.equal(judulUrutan(data, ""), "Barang paling sering mepet");
-  assert.equal(judulUrutan(data, "Konstruksi"), "Konstruksi di urutan ke-2 dari 3");
-  assert.equal(judulUrutan(data, "Konsultan"), "Belum ada data konsultan");
+  assert.equal(judulUrutan(data, ""), "Barang mencatat persentase tertinggi");
+  assert.equal(judulUrutan(data, "Konstruksi"), "Konstruksi di peringkat ke-2 dari 3");
+  assert.equal(judulUrutan(data, "Konsultan"), "Data konsultan tidak tersedia");
 });
 
 test("sumbu mulai dari nol dan nutup nilai terbesar", () => {
